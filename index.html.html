@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>사회사상 가치관 4분면 테스트</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+      background: #f5f7fb;
+      color: #172033;
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #4f46e5, #111827);
+      color: white;
+      padding: 32px;
+      border-radius: 28px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, .18);
+      margin-bottom: 22px;
+      text-align: center;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 34px; }
+    .hero p { margin: 0; color: #e0e7ff; line-height: 1.6; }
+
+    .card {
+      background: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, .08);
+      margin-bottom: 18px;
+    }
+    .progress {
+      height: 12px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+    .progress > div {
+      height: 100%;
+      background: #4f46e5;
+      width: 0%;
+      transition: width .3s;
+    }
+    .q-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .option {
+      border: 2px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 16px;
+      cursor: pointer;
+      background: #fff;
+      line-height: 1.5;
+      transition: .15s;
+      font-weight: 650;
+    }
+    .option:hover { background: #eef2ff; border-color: #a5b4fc; transform: translateY(-1px); }
+    .option.selected { background: #eef2ff; border-color: #4f46e5; color: #3730a3; }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    button {
+      border: 0;
+      border-radius: 16px;
+      padding: 13px 20px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .primary { background: #4f46e5; color: white; }
+    .primary:disabled { background: #c7d2fe; cursor: not-allowed; }
+    .ghost { background: #f1f5f9; color: #334155; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .chart-card { padding: 20px; }
+    .chart {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background:
+        linear-gradient(to right, transparent 49.8%, #334155 49.8%, #334155 50.2%, transparent 50.2%),
+        linear-gradient(to bottom, transparent 49.8%, #334155 49.8%, #334155 50.2%, transparent 50.2%),
+        #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .quad {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      padding: 12px;
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    .q1 { top: 0; left: 0; background: rgba(239, 68, 68, .05); }
+    .q2 { top: 0; right: 0; background: rgba(34, 197, 94, .05); text-align: right; }
+    .q3 { bottom: 0; left: 0; background: rgba(100, 116, 139, .07); display:flex; align-items:flex-end; }
+    .q4 { bottom: 0; right: 0; background: rgba(59, 130, 246, .05); text-align:right; display:flex; align-items:flex-end; justify-content:flex-end; }
+    .axis-label {
+      position: absolute;
+      font-weight: 900;
+      font-size: 13px;
+      background: white;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+    .top { top: 6px; left: 50%; transform: translateX(-50%); }
+    .bottom { bottom: 6px; left: 50%; transform: translateX(-50%); }
+    .left { left: 6px; top: 50%; transform: translateY(-50%); }
+    .right { right: 6px; top: 50%; transform: translateY(-50%); }
+
+    .point {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(15,23,42,.18);
+      border: 3px solid white;
+    }
+    .ideology {
+      width: 78px;
+      height: 28px;
+      font-size: 12px;
+      color: white;
+      opacity: .9;
+    }
+    .student {
+      width: 54px;
+      height: 54px;
+      background: #111827;
+      color: white;
+      font-size: 13px;
+      z-index: 10;
+      animation: pop .5s ease-out;
+    }
+    @keyframes pop {
+      from { transform: translate(-50%, -50%) scale(.2); opacity: 0; }
+      to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .desc h2 { margin-top: 0; font-size: 28px; }
+    .tag {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      margin: 4px 4px 4px 0;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .score-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .score {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 14px;
+      font-weight: 800;
+    }
+    .score small { display:block; color:#64748b; font-weight:700; margin-bottom:6px; }
+    .ideology-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .mini {
+      padding: 14px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      line-height: 1.5;
+    }
+    .mini b { display:block; margin-bottom: 4px; }
+    @media (max-width: 860px) {
+      .result-grid, .options { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 28px; }
+      .ideology { width: 64px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>나의 가치관은 어디에 위치할까?</h1>
+      <p>12개의 질문에 답하면 결과가 4분면 그래프에 점으로 표시됩니다.<br/>가로축은 개인의 자유 ↔ 국가의 통제, 세로축은 경제적 평등 ↔ 경제적 경쟁입니다.</p>
+    </section>
+
+    <section id="test" class="card">
+      <div id="stepText" style="font-weight:800;color:#4f46e5;margin-bottom:10px;"></div>
+      <div class="q-title" id="question"></div>
+      <div class="options" id="options"></div>
+      <div class="progress"><div id="bar"></div></div>
+      <div class="actions">
+        <button class="ghost" onclick="prevQuestion()">이전</button>
+        <button class="primary" id="nextBtn" onclick="nextQuestion()">다음</button>
+      </div>
+    </section>
+
+    <section id="result" style="display:none;">
+      <div class="result-grid">
+        <div class="card chart-card">
+          <h2 style="margin-top:0;">4분면 결과 그래프</h2>
+          <div class="chart" id="chart">
+            <div class="quad q1">평등 ↑<br/>국가 개입</div>
+            <div class="quad q2">평등 ↑<br/>개인 자유</div>
+            <div class="quad q3">통제 + 경쟁</div>
+            <div class="quad q4">자유 + 경쟁</div>
+            <div class="axis-label top">경제적 평등</div>
+            <div class="axis-label bottom">경제적 경쟁</div>
+            <div class="axis-label left">국가 통제</div>
+            <div class="axis-label right">개인의 자유</div>
+          </div>
+        </div>
+        <div class="card desc">
+          <div style="font-weight:900;color:#4f46e5;">추천 결과</div>
+          <h2 id="resultTitle"></h2>
+          <p id="resultDesc" style="line-height:1.7;color:#475569;"></p>
+          <div id="tags"></div>
+          <div class="score-box">
+            <div class="score"><small>자유 ↔ 통제 위치</small><span id="xScore"></span></div>
+            <div class="score"><small>평등 ↔ 경쟁 위치</small><span id="yScore"></span></div>
+          </div>
+          <div class="actions">
+            <button class="primary" onclick="showAllIdeologies()">다른 사상도 알아보기</button>
+            <button class="ghost" onclick="restart()">다시 하기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="allIdeologies" style="display:none;">
+        <h2 style="margin-top:0;">다른 사회사상 살펴보기</h2>
+        <div class="ideology-list" id="ideologyList"></div>
+      </div>
+    </section>
+  </div>
+
+<script>
+const ideologies = {
+  "자유주의": {
+    x: 70, y: 20, color: "#f59e0b",
+    desc: "개인의 자유와 권리를 중요하게 생각합니다. 국가는 국민의 자유를 보호하되 지나친 간섭은 줄여야 한다고 봅니다.",
+    tags: ["개인의 자유", "권리", "표현의 자유", "국가 권력 제한"]
+  },
+  "자본주의": {
+    x: 75, y: -65, color: "#2563eb",
+    desc: "자유로운 경제 활동과 시장 경쟁을 중요하게 생각합니다. 노력과 경쟁을 통해 경제가 성장한다고 봅니다.",
+    tags: ["시장 경쟁", "사유재산", "기업 활동", "경제 성장"]
+  },
+  "민주주의": {
+    x: 35, y: 25, color: "#16a34a",
+    desc: "국민이 국가의 주인이라는 생각을 바탕으로 합니다. 선거와 토론, 참여를 통해 공동체의 문제를 결정합니다.",
+    tags: ["국민 주권", "선거", "참여", "토론"]
+  },
+  "사회주의": {
+    x: -35, y: 70, color: "#dc2626",
+    desc: "빈부격차를 줄이고 모두가 인간답게 살 수 있는 사회를 추구합니다. 복지와 공동체의 안전망을 중요하게 봅니다.",
+    tags: ["평등", "복지", "노동자 권리", "공동체"]
+  },
+  "공산주의": {
+    x: -70, y: 80, color: "#ea580c",
+    desc: "계급과 빈부격차가 없는 사회를 목표로 합니다. 재산을 공동으로 소유하고 모두가 평등하게 사는 사회를 꿈꿉니다.",
+    tags: ["계급 없는 사회", "공동 소유", "혁명", "평등"]
+  },
+  "전체주의": {
+    x: -80, y: -35, color: "#475569",
+    desc: "국가의 질서와 통합을 가장 중요하게 생각합니다. 강한 지도자와 국가 통제를 통해 사회를 안정시키려 합니다.",
+    tags: ["국가 우선", "질서", "강한 지도자", "통제"]
+  }
+};
+
+const questions = [
+  {
+    q: "국가를 만들 때 가장 먼저 지켜야 할 가치는 무엇이라고 생각하나요?",
+    options: [
+      { text: "개인이 자유롭게 생각하고 선택할 권리", x: 25, y: -5 },
+      { text: "모두가 인간답게 살 수 있는 평등한 조건", x: -15, y: 30 },
+      { text: "국민이 함께 결정하는 참여와 절차", x: 15, y: 15 },
+      { text: "사회 전체의 질서와 안정", x: -30, y: -10 }
+    ]
+  },
+  {
+    q: "경제 문제를 해결하는 가장 좋은 방법은 무엇일까요?",
+    options: [
+      { text: "기업과 개인이 자유롭게 경쟁하도록 한다", x: 30, y: -35 },
+      { text: "국가가 복지와 규칙으로 불평등을 줄인다", x: -20, y: 35 },
+      { text: "재산을 함께 소유하고 모두에게 나눈다", x: -35, y: 40 },
+      { text: "국가가 강하게 통제해 빠르게 목표를 달성한다", x: -35, y: -10 }
+    ]
+  },
+  {
+    q: "학교 급식비를 정해야 한다면 어떤 방식이 좋을까요?",
+    options: [
+      { text: "각자 선택한 만큼 비용을 낸다", x: 25, y: -25 },
+      { text: "모두가 부담 없이 먹을 수 있도록 공동 지원한다", x: -15, y: 30 },
+      { text: "학생들이 투표와 토론으로 결정한다", x: 20, y: 15 },
+      { text: "학교가 가장 효율적인 방식을 정하고 따르게 한다", x: -25, y: -10 }
+    ]
+  },
+  {
+    q: "사회가 혼란스러울 때 지도자는 어떻게 해야 할까요?",
+    options: [
+      { text: "시민의 자유를 최대한 보장하면서 해결해야 한다", x: 35, y: -5 },
+      { text: "시민들과 토론하고 합의해 결정해야 한다", x: 20, y: 20 },
+      { text: "약자와 노동자를 우선 보호해야 한다", x: -20, y: 30 },
+      { text: "강력한 명령과 통제로 질서를 회복해야 한다", x: -40, y: -15 }
+    ]
+  },
+  {
+    q: "당신이 살고 싶은 나라는 어떤 모습에 가장 가깝나요?",
+    options: [
+      { text: "내가 원하는 삶을 자유롭게 선택할 수 있는 나라", x: 35, y: -5 },
+      { text: "노력한 만큼 성공할 기회가 많은 나라", x: 30, y: -35 },
+      { text: "국민이 직접 목소리를 내고 참여하는 나라", x: 20, y: 20 },
+      { text: "가난하거나 힘든 사람도 보호받는 나라", x: -20, y: 35 }
+    ]
+  },
+  {
+    q: "전염병이 퍼졌을 때 정부는 어떻게 해야 할까요?",
+    options: [
+      { text: "개인의 선택을 존중하고 자율 방역을 맡긴다", x: 35, y: -5 },
+      { text: "의료비와 생활비를 지원해 모두를 보호한다", x: -20, y: 35 },
+      { text: "시민 의견을 모아 방역 기준을 정한다", x: 15, y: 15 },
+      { text: "이동과 모임을 강하게 제한한다", x: -40, y: -15 }
+    ]
+  },
+  {
+    q: "부자가 더 많은 세금을 내는 것에 대해 어떻게 생각하나요?",
+    options: [
+      { text: "개인이 번 돈은 최대한 개인이 가져야 한다", x: 30, y: -25 },
+      { text: "부유한 사람이 더 부담해 사회 전체를 도와야 한다", x: -25, y: 35 },
+      { text: "국민 토론과 합의로 세금 수준을 정해야 한다", x: 15, y: 15 },
+      { text: "국가 목표를 위해 필요한 만큼 걷어야 한다", x: -35, y: 10 }
+    ]
+  },
+  {
+    q: "언론과 인터넷 표현에 대해 어떤 입장에 가깝나요?",
+    options: [
+      { text: "불편한 의견이라도 표현의 자유를 보장해야 한다", x: 40, y: 0 },
+      { text: "차별과 혐오 표현은 공동체를 위해 제한할 수 있다", x: -10, y: 25 },
+      { text: "시민과 전문가가 함께 기준을 정해야 한다", x: 15, y: 15 },
+      { text: "사회 혼란을 막기 위해 정부가 강하게 관리해야 한다", x: -40, y: -10 }
+    ]
+  },
+  {
+    q: "교육 정책은 어떤 방향이 좋을까요?",
+    options: [
+      { text: "학생이 원하는 학교와 진로를 자유롭게 선택해야 한다", x: 30, y: -5 },
+      { text: "모든 학생에게 비슷한 교육 기회를 보장해야 한다", x: -20, y: 35 },
+      { text: "학생·교사·학부모가 함께 결정해야 한다", x: 15, y: 20 },
+      { text: "국가가 필요한 인재를 계획적으로 길러야 한다", x: -30, y: -5 }
+    ]
+  },
+  {
+    q: "기업이 돈을 많이 버는 것에 대해 어떻게 생각하나요?",
+    options: [
+      { text: "능력과 노력의 결과이므로 자유롭게 인정해야 한다", x: 35, y: -35 },
+      { text: "노동자와 사회에 더 많이 나누어야 한다", x: -20, y: 35 },
+      { text: "공정한 규칙 안에서 경쟁하도록 시민이 감시해야 한다", x: 10, y: 10 },
+      { text: "국가가 기업 활동을 강하게 관리해야 한다", x: -35, y: -5 }
+    ]
+  },
+  {
+    q: "국가 안보가 위험할 때 무엇이 가장 중요할까요?",
+    options: [
+      { text: "위기 상황에서도 개인의 자유를 존중해야 한다", x: 35, y: -5 },
+      { text: "국민의 생명과 안전을 위해 복지와 보호를 강화해야 한다", x: -15, y: 25 },
+      { text: "국민투표나 의회 토론을 통해 결정해야 한다", x: 15, y: 15 },
+      { text: "강한 지도자가 빠르게 결정하고 국민이 따라야 한다", x: -40, y: -20 }
+    ]
+  },
+  {
+    q: "가장 바람직한 국가의 모습은 무엇이라고 생각하나요?",
+    options: [
+      { text: "국가가 개인의 삶에 간섭하지 않는 나라", x: 40, y: -10 },
+      { text: "빈부격차가 작고 모두가 기본 생활을 보장받는 나라", x: -25, y: 40 },
+      { text: "모두가 정치에 참여하고 의견을 나누는 나라", x: 20, y: 20 },
+      { text: "질서가 잘 잡히고 국가 목표가 분명한 나라", x: -40, y: -15 }
+    ]
+  }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+
+function render() {
+  document.getElementById("stepText").textContent = `${current + 1} / ${questions.length} 문항`;
+  document.getElementById("question").textContent = questions[current].q;
+  document.getElementById("bar").style.width = `${answers.filter(a => a !== null).length / questions.length * 100}%`;
+
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+  questions[current].options.forEach((op, idx) => {
+    const div = document.createElement("div");
+    div.className = "option" + (answers[current] === idx ? " selected" : "");
+    div.textContent = op.text;
+    div.onclick = () => { answers[current] = idx; render(); };
+    box.appendChild(div);
+  });
+
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.textContent = current === questions.length - 1 ? "결과 보기" : "다음";
+  nextBtn.disabled = answers[current] === null;
+}
+
+function nextQuestion() {
+  if (answers[current] === null) return;
+  if (current < questions.length - 1) {
+    current++;
+    render();
+  } else {
+    showResult();
+  }
+}
+
+function prevQuestion() {
+  if (current > 0) {
+    current--;
+    render();
+  }
+}
+
+function avgPosition() {
+  let x = 0, y = 0;
+  answers.forEach((a, i) => {
+    x += questions[i].options[a].x;
+    y += questions[i].options[a].y;
+  });
+  return { x: Math.round(x / questions.length), y: Math.round(y / questions.length) };
+}
+
+function closestIdeology(pos) {
+  let best = null;
+  let bestDist = Infinity;
+  Object.entries(ideologies).forEach(([name, item]) => {
+    const d = Math.sqrt(Math.pow(pos.x - item.x, 2) + Math.pow(pos.y - item.y, 2));
+    if (d < bestDist) { bestDist = d; best = name; }
+  });
+  return best;
+}
+
+function toChartX(x) { return 50 + x / 2; }
+function toChartY(y) { return 50 - y / 2; }
+
+function addPoint(name, x, y, color, type) {
+  const p = document.createElement("div");
+  p.className = "point " + type;
+  p.style.left = toChartX(x) + "%";
+  p.style.top = toChartY(y) + "%";
+  p.style.background = color;
+  p.textContent = type === "student" ? "나" : name;
+  document.getElementById("chart").appendChild(p);
+}
+
+function showResult() {
+  const pos = avgPosition();
+  const resultName = closestIdeology(pos);
+  const result = ideologies[resultName];
+
+  document.getElementById("test").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  Object.entries(ideologies).forEach(([name, item]) => {
+    addPoint(name, item.x, item.y, item.color, "ideology");
+  });
+  addPoint("나", pos.x, pos.y, "#111827", "student");
+
+  document.getElementById("resultTitle").textContent = resultName;
+  document.getElementById("resultDesc").textContent = result.desc;
+  document.getElementById("xScore").textContent = pos.x > 0 ? `개인의 자유 쪽 ${pos.x}` : pos.x < 0 ? `국가 통제 쪽 ${Math.abs(pos.x)}` : "중간";
+  document.getElementById("yScore").textContent = pos.y > 0 ? `경제적 평등 쪽 ${pos.y}` : pos.y < 0 ? `경제적 경쟁 쪽 ${Math.abs(pos.y)}` : "중간";
+
+  const tags = document.getElementById("tags");
+  tags.innerHTML = "";
+  result.tags.forEach(t => {
+    const s = document.createElement("span");
+    s.className = "tag";
+    s.textContent = "#" + t;
+    tags.appendChild(s);
+  });
+}
+
+function showAllIdeologies() {
+  const area = document.getElementById("allIdeologies");
+  area.style.display = area.style.display === "none" ? "block" : "none";
+  const list = document.getElementById("ideologyList");
+  list.innerHTML = "";
+  Object.entries(ideologies).forEach(([name, item]) => {
+    const div = document.createElement("div");
+    div.className = "mini";
+    div.innerHTML = `<b style="color:${item.color}">${name}</b>${item.desc}`;
+    list.appendChild(div);
+  });
+}
+
+function restart() {
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  document.getElementById("test").style.display = "block";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("chart").querySelectorAll(".point").forEach(e => e.remove());
+  document.getElementById("allIdeologies").style.display = "none";
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
